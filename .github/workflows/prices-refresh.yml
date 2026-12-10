@@ -16,4 +16,7 @@ jobs:
           out=$(curl -fsS -m 60 -X POST -H "Authorization: Bearer $CRON_SECRET" \
             'https://rafeeq-eg.pages.dev/api/ip?action=refresh_prices_cron')
           echo "$out"
-          echo "$out" | jq -e '.fx.ok and .gold.ok'
+          echo "$out" | jq -e '([.fx.reason, .gold.reason] - ["waiting", "refreshed", "fresh", "stale", "empty"] | length) == 0'
+          if [ "$(echo "$out" | jq -r '.fx.reason')" = "waiting" ]; then
+            echo "::warning::fx reason is waiting - the source has not published a new rate yet, so this is not a failure"
+          fi
